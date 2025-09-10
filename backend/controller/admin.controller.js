@@ -1,23 +1,26 @@
 // controllers/adminController.js
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
-
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || "admin@ececlub.com";
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "password123"; // store hashed in .env in real project
-const JWT_SECRET = process.env.JWT_SECRET || "supersecretkey";
+import { Admin } from "../models/admin.model.js";
 
 // POST /admin/login
 export const loginAdmin = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    // Validate email
-    if (email !== ADMIN_EMAIL) {
+    if (!email || !password) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Email and password are required" });
+    }
+
+    const isOk = await Admin.findOne({ email: email });
+    if (!isOk) {
       return res.status(401).json({ success: false, message: "Invalid email" });
     }
 
     // Compare hashed password from env
-    const passwordMatch = await bcrypt.compare(password, ADMIN_PASSWORD);
+    const passwordMatch = await bcrypt.compare(password, isOk.password);
     if (!passwordMatch) {
       return res
         .status(401)
@@ -25,7 +28,7 @@ export const loginAdmin = async (req, res) => {
     }
 
     // Generate JWT token
-    const token = jwt.sign({ role: "admin", email }, JWT_SECRET, {
+    const token = jwt.sign({ role: "admin", email }, process.env.JWT_SECRET, {
       expiresIn: "1d",
     });
 

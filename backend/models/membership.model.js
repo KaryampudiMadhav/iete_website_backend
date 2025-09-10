@@ -29,13 +29,17 @@ const membershipSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
-  uid: {
+  tid: {
     type: String,
     required: true,
     unique: true,
   },
   price: {
     type: Number,
+    required: true,
+  },
+  screenShot: {
+    type: String,
     required: true,
   },
 });

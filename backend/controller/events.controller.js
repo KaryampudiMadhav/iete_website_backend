@@ -5,13 +5,33 @@ import { Event } from "./../models/events.model.js";
 export const addEvent = async (req, res) => {
   try {
     // Extra protection
-    if (!req.admin || req.admin.role !== "admin") {
+    if (!req.admin) {
       return res.status(403).json({ success: false, message: "Access denied" });
     }
 
-    const { title, description, date, location, price, imageUrl } = req.body;
+    const {
+      title,
+      description,
+      date,
+      location,
+      price,
+      imageUrl,
+      expiresAt,
+      memberPrice,
+      normalPrice,
+    } = req.body;
 
-    if (!title || !description || !date || !location || !price || !imageUrl) {
+    if (
+      !title ||
+      !description ||
+      !date ||
+      !location ||
+      !price ||
+      !imageUrl ||
+      !expiresAt ||
+      !memberPrice ||
+      !normalPrice
+    ) {
       return res.status(400).json({
         success: false,
         message: "All fields including imageUrl are required",
@@ -20,7 +40,7 @@ export const addEvent = async (req, res) => {
 
     // Check if event already exists on same date
     const existingEvent = await Event.findOne({
-      title: { $regex: new RegExp(`^${title}$`, "i") },
+      title: title,
       date: new Date(date),
     });
 
@@ -42,6 +62,9 @@ export const addEvent = async (req, res) => {
       date,
       location,
       price,
+      expiresAt,
+      memberPrice,
+      normalPrice,
       image: uploadResult.secure_url, // Cloudinary secure URL
     });
 
@@ -58,21 +81,45 @@ export const addEvent = async (req, res) => {
   }
 };
 
-// @desc Get all upcoming events (Public)
 export const getUpcomingEvents = async (req, res) => {
   try {
     const today = new Date();
-    const events = await Event.find({ date: { $gte: today } }).sort({
-      date: 1,
+
+    // Fetch all events first
+    const events = await Event.find().sort({ date: 1 });
+
+    // Filter events where the date is >= today
+    const upcomingEvents = events.filter((event) => {
+      const eventDate = new Date(event.date); // convert string to Date
+      return eventDate >= today;
     });
 
-    res.status(200).json({ success: true, events });
+    res.status(200).json({ success: true, events: upcomingEvents });
   } catch (error) {
     console.error("Get Upcoming Events Error:", error);
     res.status(500).json({ success: false, message: "Server error" });
   }
 };
 
+export const getCompletedEvents = async (req, res) => {
+  try {
+    const today = new Date();
+
+    // Fetch all events first
+    const events = await Event.find().sort({ date: 1 });
+
+    // Filter events where the date is >= today
+    const completedEvents = events.filter((event) => {
+      const eventDate = new Date(event.date); // convert string to Date
+      return eventDate <= today;
+    });
+
+    res.status(200).json({ success: true, events: completedEvents });
+  } catch (error) {
+    console.error("Get Upcoming Events Error:", error);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+};
 // @desc Get single event details (Public)
 export const getEventById = async (req, res) => {
   try {
@@ -166,6 +213,16 @@ export const updateEvent = async (req, res) => {
     });
   } catch (error) {
     console.error("Update Event Error:", error);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+};
+
+export const getAllEvents = async (req, res) => {
+  try {
+    const events = await Event.find({});
+    res.status(200).json({ event: events });
+  } catch (error) {
+    console.log(error);
     res.status(500).json({ success: false, message: "Server error" });
   }
 };

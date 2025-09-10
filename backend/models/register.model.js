@@ -7,6 +7,10 @@ const registrationSchema = new mongoose.Schema({
     ref: "Event",
     required: true,
   },
+  screenShot: {
+    type: String,
+    required: true,
+  },
   name: {
     type: String,
     required: true,
@@ -29,12 +33,13 @@ const registrationSchema = new mongoose.Schema({
     type: String,
     required: true,
     lowercase: true,
+    unique: true,
   },
   phone: {
     type: String,
     required: true,
   },
-  uid: {
+  tid: {
     type: String,
     required: true,
     unique: true,

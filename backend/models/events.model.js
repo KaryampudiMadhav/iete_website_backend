@@ -5,15 +5,14 @@ const eventSchema = new mongoose.Schema({
   title: {
     type: String,
     required: true,
-    trim: true,
+    unique: true,
   },
   description: {
     type: String,
     required: true,
   },
   date: {
-    // Event date
-    type: Date,
+    type: String,
     required: true,
   },
   image: {
@@ -37,7 +36,7 @@ const eventSchema = new mongoose.Schema({
     default: Date.now,
   },
   expiresAt: {
-    type: Date,
+    type: String,
     required: true,
   },
 });
