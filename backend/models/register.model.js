@@ -21,6 +21,10 @@ const registrationSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  yearOfStudy: {
+    type: String,
+    required: true,
+  },
   email: {
     type: String,
     required: true,
@@ -35,13 +39,18 @@ const registrationSchema = new mongoose.Schema({
     required: true,
     unique: true,
   },
-  paymentScreenShot: {
-    type: String,
-    required: true,
-  },
   registeredAt: {
     type: Date,
     default: Date.now,
+  },
+  isVerified: {
+    type: Boolean,
+    default: false,
+  },
+  membershipEmail: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Membership",
+    default: null,
   },
 });
 

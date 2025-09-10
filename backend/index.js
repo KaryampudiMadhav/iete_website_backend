@@ -1,10 +1,11 @@
 import express from "express";
-import { connectDB } from "./config/DbConnection";
+import { connectDB } from "./config/DbConnection.js";
 import cookieParser from "cookie-parser";
-import eventsRouter from "./routes/events.routes";
-import registerRouter from "./routes/register.routes";
-import adminRouter from "./routes/admin.routes";
-
+import eventsRouter from "./routes/events.routes.js";
+import registerRouter from "./routes/register.routes.js";
+import adminRouter from "./routes/admin.routes.js";
+import cors from "cors";
+import memberShipRoutes from "./routes/membership.routes";
 const app = express();
 
 app.use(cors());
@@ -14,6 +15,7 @@ app.use(cookieParser());
 app.use("/api/events", eventsRouter);
 app.use("/api/register", registerRouter);
 app.use("/api/admin", adminRouter);
+app.use("/api/memberships", memberShipRoutes);
 const port = process.env.PORT || 5000;
 
 app.listen(port, () => {

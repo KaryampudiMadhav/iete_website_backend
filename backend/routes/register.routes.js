@@ -2,7 +2,7 @@ import express from "express";
 import {
   getRegistrationsByEvent,
   registerForEvent,
-} from "./../controller/register.controller";
+} from "./../controller/register.controller.js";
 
 const registerRouter = express.Router();
 

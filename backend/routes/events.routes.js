@@ -1,9 +1,8 @@
 import express from "express";
 import {
-  getUpcomingEvents,
   getEventById,
-} from "../controllers/eventController.js";
-import { unregisterFromEvent } from "../controller/events.controller.js";
+  getUpcomingEvents,
+} from "../controller/events.controller.js";
 
 const eventsRouter = express.Router();
 

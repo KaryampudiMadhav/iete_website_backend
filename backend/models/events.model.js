@@ -20,10 +20,13 @@ const eventSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
-  price: {
+  normalPrice: {
     type: Number,
     required: true,
-    default: 0,
+  },
+  memberPrice: {
+    type: Number,
+    required: true,
   },
   organizedBy: {
     type: String,
@@ -34,7 +37,6 @@ const eventSchema = new mongoose.Schema({
     default: Date.now,
   },
   expiresAt: {
-    // Auto-delete after event date + 1 day
     type: Date,
     required: true,
   },

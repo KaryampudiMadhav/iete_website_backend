@@ -11,28 +11,25 @@ export const loginAdmin = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    // Check if credentials match
+    // Validate email
     if (email !== ADMIN_EMAIL) {
       return res.status(401).json({ success: false, message: "Invalid email" });
     }
 
-    // Compare password (if hashed in env, use bcrypt.compare)
-    const passwordMatch = await bcrypt.compare(
-      password,
-      await bcrypt.hash(ADMIN_PASSWORD, 10)
-    );
+    // Compare hashed password from env
+    const passwordMatch = await bcrypt.compare(password, ADMIN_PASSWORD);
     if (!passwordMatch) {
       return res
         .status(401)
         .json({ success: false, message: "Invalid password" });
     }
 
-    // Generate JWT
+    // Generate JWT token
     const token = jwt.sign({ role: "admin", email }, JWT_SECRET, {
       expiresIn: "1d",
     });
 
-    // Send JWT in HTTP-only cookie
+    // Send token in HTTP-only cookie
     res.cookie("adminToken", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
